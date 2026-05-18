@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard — ProctorAI</title>
+    <meta name="description" content="Admin monitoring dashboard for AI live proctoring system.">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="admin-page">
+
+    <!-- Top Navigation -->
+    <header class="top-nav">
+        <div class="nav-left">
+            <div class="brand-small">🎓 ProctorAI</div>
+            <div class="nav-badge admin-badge">ADMIN PANEL</div>
+        </div>
+        <div class="nav-center">
+            <div id="conn-indicator" class="conn-indicator offline">
+                <span class="conn-pulse"></span>
+                <span id="conn-text">Disconnected</span>
+            </div>
+            <!-- Live Clock -->
+            <div id="live-clock" class="live-clock"></div>
+        </div>
+        <div class="nav-right">
+            <button class="btn-export" id="exportBtn" onclick="exportResults()">📥 Export CSV</button>
+            <span id="admin-greeting">Welcome, Admin</span>
+            <button class="btn-logout" onclick="window.location.href='/'">Logout</button>
+        </div>
+    </header>
+
+    <!-- Sidebar + Main -->
+    <div class="dashboard-layout">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+
+            <!-- Stats Cards -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-num" id="total-students">0</div>
+                    <div class="stat-label">Online</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-num flagged-num" id="flagged-count">0</div>
+                    <div class="stat-label">Flagged</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-num submitted-num" id="submitted-count">0</div>
+                    <div class="stat-label">Submitted</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-num" id="active-rooms-count">0</div>
+                    <div class="stat-label">Rooms</div>
+                </div>
+            </div>
+
+            <!-- System Health -->
+            <div class="sidebar-section">
+                <h3 class="section-title">🔧 System Health</h3>
+                <div class="health-row">
+                    <span class="health-label">Server</span>
+                    <span class="health-badge good" id="health-server">ONLINE</span>
+                </div>
+                <div class="health-row">
+                    <span class="health-label">Avg Latency</span>
+                    <span class="health-badge" id="health-latency">-- ms</span>
+                </div>
+                <div class="health-row">
+                    <span class="health-label">Avg Score</span>
+                    <span class="health-badge good" id="health-avg-score">-- / 5</span>
+                </div>
+                <div class="health-row">
+                    <span class="health-label">Risk Level</span>
+                    <span class="health-badge good" id="health-risk">LOW</span>
+                </div>
+            </div>
+
+            <!-- Announcement -->
+            <div class="sidebar-section">
+                <h3 class="section-title">📢 Announcement</h3>
+                <textarea id="announcementText" placeholder="Type announcement for all students..." rows="3"></textarea>
+                <button class="btn-announce" onclick="sendAnnouncement()">Broadcast to All</button>
+            </div>
+
+            <!-- Notify Student -->
+            <div class="sidebar-section">
+                <h3 class="section-title">💬 Notify Student</h3>
+                <select id="notifyTarget">
+                    <option value="all">All Students</option>
+                </select>
+                <input type="text" id="notifyMessage" placeholder="Enter message...">
+                <button class="btn-notify" onclick="notifyStudent()">Send Notification</button>
+            </div>
+
+        </aside>
+
+        <!-- MAIN -->
+        <main class="main-content">
+
+            <!-- Tabs -->
+            <div class="tab-bar">
+                <button class="tab-btn active" id="tab-students" onclick="switchTab('students')">🧑‍🎓 Student Monitor</button>
+                <button class="tab-btn" id="tab-activity" onclick="switchTab('activity')">⚡ Activity Feed</button>
+                <button class="tab-btn" id="tab-results" onclick="switchTab('results')">🏆 Leaderboard</button>
+                <button class="tab-btn" id="tab-chat" onclick="switchTab('chat')">💬 Broadcast Chat</button>
+            </div>
+
+            <!-- Tab: Student Monitor -->
+            <div id="panel-students" class="tab-panel active">
+                <div class="panel-header">
+                    <h2>Live Student Monitor</h2>
+                    <div class="filter-bar">
+                        <button class="filter-btn active" onclick="filterStudents('all', this)">All</button>
+                        <button class="filter-btn" onclick="filterStudents('active', this)">Active</button>
+                        <button class="filter-btn" onclick="filterStudents('flagged', this)">⚠ Flagged</button>
+                        <button class="filter-btn" onclick="filterStudents('submitted', this)">✅ Submitted</button>
+                    </div>
+                </div>
+                <div id="student-grid" class="student-grid">
+                    <div class="empty-state">
+                        <div class="empty-icon">👀</div>
+                        <p>Waiting for students to join...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab: Activity Feed -->
+            <div id="panel-activity" class="tab-panel">
+                <div class="panel-header">
+                    <h2>Real-Time Activity Feed</h2>
+                    <div style="display:flex;gap:8px;">
+                        <select id="activity-filter" onchange="filterActivity(this.value)" style="background:#1a2235;border:1px solid #2a3550;color:#e2e8f0;padding:6px 10px;border-radius:8px;font-size:.8rem;">
+                            <option value="all">All Events</option>
+                            <option value="tab_switch">Tab Switch</option>
+                            <option value="face_lost">Face Lost</option>
+                            <option value="copy_paste_attempt">Copy/Paste</option>
+                            <option value="fullscreen_exit">Fullscreen Exit</option>
+                            <option value="submitted">Submitted</option>
+                        </select>
+                        <button class="btn-clear" onclick="clearActivity()">Clear</button>
+                    </div>
+                </div>
+                <div id="activity-feed" class="activity-feed">
+                    <div class="activity-empty">No activities yet...</div>
+                </div>
+            </div>
+
+            <!-- Tab: Leaderboard / Results -->
+            <div id="panel-results" class="tab-panel">
+                <div class="panel-header">
+                    <h2>🏆 Exam Results Leaderboard</h2>
+                    <button class="btn-clear" onclick="exportResults()">📥 Export CSV</button>
+                </div>
+                <div class="leaderboard-container">
+                    <table class="leaderboard-table">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Student</th>
+                                <th>Roll No</th>
+                                <th>Room</th>
+                                <th>Score</th>
+                                <th>Grade</th>
+                                <th>Warnings</th>
+                                <th>Risk</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="leaderboard-body">
+                            <tr><td colspan="9" class="lb-empty">No results yet. Waiting for submissions...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Tab: Chat -->
+            <div id="panel-chat" class="tab-panel">
+                <div class="panel-header">
+                    <h2>Broadcast Chat</h2>
+                </div>
+                <div id="chat-messages" class="chat-messages"></div>
+                <div class="chat-input-bar">
+                    <input type="text" id="chat-input" placeholder="Type a message to broadcast..." onkeypress="chatKeyPress(event)">
+                    <button class="btn-send" onclick="sendChat()">Send</button>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Student Detail Modal -->
+    <div id="student-modal" class="modal-overlay hidden">
+        <div class="modal-box">
+            <button class="modal-close" onclick="closeModal()">✕</button>
+            <div id="modal-content"></div>
+        </div>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="admin.js"></script>
+</body>
+</html>
