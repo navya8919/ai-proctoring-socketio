@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Exam — ProctorAI</title>
+    <meta name="description" content="Student exam interface with real-time AI proctoring.">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="student-page">
+
+    <!-- Warning Banner -->
+    <div id="warning-banner" class="warning-banner hidden">
+        <span>⚠️</span>
+        <span id="warning-text">Warning received from proctor</span>
+    </div>
+
+    <!-- Removed Overlay -->
+    <div id="removed-overlay" class="full-overlay hidden">
+        <div class="overlay-box danger-box">
+            <div class="overlay-icon">🚫</div>
+            <h2>Removed from Exam</h2>
+            <p id="removed-msg">You have been removed by the proctor.</p>
+            <button class="overlay-btn" onclick="window.location.href='/'">Back to Home</button>
+        </div>
+    </div>
+
+    <!-- Start Overlay -->
+    <div id="start-overlay" class="full-overlay">
+        <div class="overlay-box start-box">
+            <div class="overlay-icon">🎓</div>
+            <h2>Ready to Begin?</h2>
+            <p>By clicking Start, you agree to the following exam rules:</p>
+            <ul class="rules-list">
+                <li>✅ Exam will enter <strong>Full-Screen mode</strong></li>
+                <li>✅ AI will monitor your <strong>face &amp; activity</strong></li>
+                <li>✅ Tab switching &amp; copying are <strong>not allowed</strong></li>
+                <li>✅ Timer starts immediately upon entry</li>
+            </ul>
+            <button class="overlay-btn start-btn" onclick="startExamReal()">🚀 Start Exam</button>
+        </div>
+    </div>
+
+    <!-- Exam Submitted Overlay -->
+    <div id="submitted-overlay" class="full-overlay hidden">
+        <div class="overlay-box success-box">
+            <div class="submitted-animation">
+                <div class="check-ring"></div>
+                <div class="overlay-icon">✅</div>
+            </div>
+            <h2>Exam Submitted!</h2>
+            <p>Your responses have been securely recorded.</p>
+            <div id="score-display" class="score-display"></div>
+            <p id="submitted-time" class="submitted-time-text"></p>
+            <button class="overlay-btn" onclick="window.location.href='/'">🏠 Back to Home</button>
+        </div>
+    </div>
+
+    <!-- Top Header -->
+    <header class="student-header">
+        <div class="sh-left">
+            <div class="brand-small">🎓 ProctorAI</div>
+            <div id="exam-subject-badge" class="subject-badge">Loading...</div>
+        </div>
+        <div class="sh-center">
+            <div id="exam-timer" class="exam-timer">
+                <span class="timer-icon">⏱</span>
+                <span id="timer-display">01:30:00</span>
+            </div>
+        </div>
+        <div class="sh-right">
+            <div id="conn-indicator" class="conn-indicator offline">
+                <span class="conn-pulse"></span>
+                <span id="conn-text">Disconnected</span>
+            </div>
+            <div id="warning-badge" class="warning-badge">
+                ⚠ <span id="warning-count">0</span> Warnings
+            </div>
+        </div>
+    </header>
+
+    <!-- Progress Bar -->
+    <div class="progress-track">
+        <div id="progress-bar" class="progress-fill" style="width:0%"></div>
+    </div>
+
+    <!-- Notification Toast Area -->
+    <div id="notification-area" class="notification-area"></div>
+
+    <!-- Main Exam Layout -->
+    <div class="exam-layout">
+
+        <!-- Left: Exam Questions -->
+        <main class="exam-main">
+            <div class="exam-info-bar">
+                <span id="student-info-label">Student: Loading...</span>
+                <span id="room-info-label">Room: Loading...</span>
+                <span id="answered-count">0/0 Answered</span>
+            </div>
+
+            <div class="exam-paper">
+                <h2 class="exam-title">📋 Examination — Section A</h2>
+                <p class="exam-instructions">Answer all questions. Each question carries 1 mark. Do NOT switch tabs or exit fullscreen.</p>
+
+                <!-- Dynamic questions go here -->
+                <div id="questions-container" class="questions-container">
+                    <div class="q-loading">⏳ Loading questions...</div>
+                </div>
+
+                <!-- Submit -->
+                <div class="submit-section">
+                    <div class="submit-stats">
+                        <div class="submit-stat">
+                            <span id="stat-answered" class="stat-val green-text">0</span>
+                            <span class="stat-label">Answered</span>
+                        </div>
+                        <div class="submit-stat">
+                            <span id="stat-unanswered" class="stat-val red-text">0</span>
+                            <span class="stat-label">Unanswered</span>
+                        </div>
+                    </div>
+                    <button class="btn-submit" id="submitExamBtn" onclick="submitExam()">
+                        ✅ Submit Exam
+                    </button>
+                </div>
+            </div>
+        </main>
+
+        <!-- Right: Proctor Panel -->
+        <aside class="proctor-panel">
+
+            <!-- Live Camera -->
+            <div class="camera-section">
+                <div class="camera-label">
+                    <span class="rec-dot"></span> Live Monitoring
+                </div>
+                <div class="camera-view" id="cameraView">
+                    <div class="camera-face" id="cameraFace">😐</div>
+                    <div class="camera-overlay-text" id="cameraStatus">Face Detected</div>
+                </div>
+                <div class="ai-indicators">
+                    <div class="ai-chip" id="chip-face"><span class="chip-dot green"></span> Face OK</div>
+                    <div class="ai-chip" id="chip-tab"><span class="chip-dot green"></span> Tab Active</div>
+                    <div class="ai-chip" id="chip-noise"><span class="chip-dot green"></span> Quiet</div>
+                </div>
+            </div>
+
+            <!-- Question Navigator -->
+            <div class="q-nav-section">
+                <h4 class="q-nav-title">📌 Question Navigator</h4>
+                <div id="q-navigator" class="q-navigator"></div>
+                <div class="q-nav-legend">
+                    <span class="legend-dot green"></span> Answered
+                    <span class="legend-dot grey" style="margin-left:10px"></span> Not Answered
+                    <span class="legend-dot accent" style="margin-left:10px"></span> Current
+                </div>
+            </div>
+
+            <!-- Proctor Messages -->
+            <div class="proctor-chat-section">
+                <h4 class="proctor-chat-title">📡 Proctor Messages</h4>
+                <div id="proctor-messages" class="proctor-messages">
+                    <div class="proctor-msg-empty">No messages yet...</div>
+                </div>
+            </div>
+
+            <!-- Send Message -->
+            <div class="student-chat-input">
+                <input type="text" id="student-chat-text" placeholder="Message to proctor..." onkeypress="studentChatKey(event)">
+                <button onclick="sendStudentChat()">📤</button>
+            </div>
+
+        </aside>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="student.js"></script>
+</body>
+</html>

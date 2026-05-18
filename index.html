@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Proctoring System — Login</title>
+    <meta name="description" content="Secure AI-powered live proctoring examination system with real-time monitoring.">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="login-page">
+
+    <!-- Animated Background -->
+    <div class="bg-orbs">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+    </div>
+
+    <!-- Connection Status Bar -->
+    <div id="conn-status-bar" class="conn-bar disconnected">
+        <span class="conn-dot"></span>
+        <span id="conn-label">Connecting to server...</span>
+    </div>
+
+    <div class="login-wrapper">
+
+        <!-- Logo / Brand -->
+        <div class="brand">
+            <div class="brand-icon">🎓</div>
+            <h1>ProctorAI</h1>
+            <p>AI-Powered Live Examination Proctoring</p>
+        </div>
+
+        <!-- Role Selection Cards -->
+        <div class="role-cards" id="roleSelect">
+            <div class="role-card" id="card-admin" onclick="selectRole('admin')">
+                <div class="role-icon">🛡️</div>
+                <h3>Admin / Proctor</h3>
+                <p>Monitor students, send alerts, manage exam rooms</p>
+                <span class="role-tag">Admin Access</span>
+            </div>
+            <div class="role-card" id="card-student" onclick="selectRole('student')">
+                <div class="role-icon">📝</div>
+                <h3>Student</h3>
+                <p>Join exam room, take test under live supervision</p>
+                <span class="role-tag">Exam Access</span>
+            </div>
+        </div>
+
+        <!-- Admin Login Form -->
+        <div class="login-form hidden" id="adminForm">
+            <div class="form-header">
+                <button class="back-btn" onclick="goBack()">← Back</button>
+                <h2>🛡️ Admin Login</h2>
+            </div>
+            <div class="input-group">
+                <label>Admin Name</label>
+                <input type="text" id="adminName" placeholder="e.g. Dr. Sharma" autocomplete="off">
+            </div>
+            <div class="input-group">
+                <label>Access Code</label>
+                <input type="password" id="adminCode" placeholder="Enter admin code (try: admin123)">
+            </div>
+            <button class="btn-primary" id="adminLoginBtn" onclick="adminLogin()">
+                <span>Access Admin Panel</span>
+                <span class="btn-arrow">→</span>
+            </button>
+            <p class="hint">Default code: <code>admin123</code></p>
+        </div>
+
+        <!-- Student Login Form -->
+        <div class="login-form hidden" id="studentForm">
+            <div class="form-header">
+                <button class="back-btn" onclick="goBack()">← Back</button>
+                <h2>📝 Student Login</h2>
+            </div>
+            <div class="input-group">
+                <label>Full Name</label>
+                <input type="text" id="studentName" placeholder="e.g. Navyasree Polisetty" autocomplete="off">
+            </div>
+            <div class="input-group">
+                <label>Roll Number</label>
+                <input type="text" id="studentRoll" placeholder="e.g. CS21B001" autocomplete="off">
+            </div>
+            <div class="input-group">
+                <label>Exam Room</label>
+                <select id="examRoom">
+                    <option value="">Select Exam Room</option>
+                    <option value="ROOM-A">Room A — Computer Science</option>
+                    <option value="ROOM-B">Room B — Mathematics</option>
+                    <option value="ROOM-C">Room C — Physics</option>
+                    <option value="ROOM-D">Room D — General Aptitude</option>
+                </select>
+            </div>
+            <button class="btn-primary" id="studentLoginBtn" onclick="studentLogin()">
+                <span>Join Exam Room</span>
+                <span class="btn-arrow">→</span>
+            </button>
+        </div>
+
+        <!-- Live Stats Footer -->
+        <div class="live-stats" id="liveStats">
+            <div class="stat-chip">
+                <span class="stat-dot green"></span>
+                <span id="stat-students">0 Students Online</span>
+            </div>
+            <div class="stat-chip">
+                <span class="stat-dot blue"></span>
+                <span id="stat-rooms">0 Active Rooms</span>
+            </div>
+        </div>
+
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="login.js"></script>
+</body>
+</html>
